@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VALTIERS - Overall Leaderboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: #0b0e14;
+            color: #e2e8f0;
+        }
+
+        /* Světelné efekty hodností */
+        .rank-glow-1 {
+            color: #f59e0b;
+            text-shadow: 0 0 12px rgba(245, 158, 11, 0.5);
+        }
+        .rank-glow-2 {
+            color: #94a3b8;
+            text-shadow: 0 0 10px rgba(148, 163, 184, 0.4);
+        }
+        .rank-glow-3 {
+            color: #d97706;
+            text-shadow: 0 0 10px rgba(217, 119, 6, 0.4);
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col pb-12 antialiased">
+
+    <header class="w-full bg-[#121721] border-b border-[#1e2638] sticky top-0 z-50 px-4 md:px-8 py-3 flex items-center justify-between shadow-lg">
+        <div class="flex items-center gap-8">
+            <a href="#" class="flex items-center gap-2 text-2xl font-black tracking-wider text-white hover:opacity-90 transition">
+                VAL<span class="text-amber-500 drop-shadow-[0_0_10px_rgba(245,158,11,0.5)]">TIERS</span>
+            </a>
+            <nav class="hidden md:flex items-center gap-6">
+                <a href="#" class="text-white font-semibold text-sm flex items-center gap-1.5 border-b-2 border-amber-500 pb-1">
+                    🏠 Domů
+                </a>
+                <a href="#" class="text-slate-400 hover:text-slate-200 font-semibold text-sm flex items-center gap-1.5 transition">
+                    🏆 Žebříčky
+                </a>
+                <a href="#" class="text-slate-400 hover:text-slate-200 font-semibold text-sm flex items-center gap-1.5 transition">
+                    💬 Discord
+                </a>
+            </nav>
+        </div>
+
+        <div class="relative w-48 sm:w-64">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">🔍</span>
+            <input 
+                type="text" 
+                id="searchInput" 
+                onkeyup="filterPlayers()"
+                placeholder="Hledat hráče..." 
+                class="w-full bg-[#1a2232] border border-[#2a364f] rounded-lg py-1.5 pl-9 pr-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 transition"
+            >
+        </div>
+    </header>
+
+    <main class="w-full max-w-7xl mx-auto px-4 py-6 flex-1">
+
+        <div class="flex justify-center mb-6 overflow-x-auto no-scrollbar py-1">
+            <div class="flex bg-[#121721] p-1.5 rounded-xl border border-[#1e2638] gap-1 shadow-inner">
+                <button onclick="changeMode(this, 'Overall')" class="tab-btn active bg-gradient-to-br from-amber-600 to-amber-700 text-white shadow-md shadow-amber-600/30 px-4 py-2 rounded-lg text-xs font-bold flex flex-col items-center min-w-[76px] transition">
+                    <span class="text-lg mb-0.5">🏆</span>
+                    <span>Overall</span>
+                </button>
+                <button onclick="changeMode(this, 'LTMs')" class="tab-btn text-slate-400 hover:bg-[#1a2232] hover:text-slate-200 px-4 py-2 rounded-lg text-xs font-bold flex flex-col items-center min-w-[76px] transition">
+                    <span class="text-lg mb-0.5">⚔️</span>
+                    <span>LTMs</span>
+                </button>
+                <button onclick="changeMode(this, 'Vanilla')" class="tab-btn text-slate-400 hover:bg-[#1a2232] hover:text-slate-200 px-4 py-2 rounded-lg text-xs font-bold flex flex-col items-center min-w-[76px] transition">
+                    <span class="text-lg mb-0.5">💎</span>
+                    <span>Vanilla</span>
+                </button>
+                <button onclick="changeMode(this, 'UHC')" class="tab-btn text-slate-400 hover:bg-[#1a2232] hover:text-slate-200 px-4 py-2 rounded-lg text-xs font-bold flex flex-col items-center min-w-[76px] transition">
+                    <span class="text-lg mb-0.5">❤️</span>
+                    <span>UHC</span>
+                </button>
+                <button onclick="changeMode(this, 'Pot')" class="tab-btn text-slate-400 hover:bg-[#1a2232] hover:text-slate-200 px-4 py-2 rounded-lg text-xs font-bold flex flex-col items-center min-w-[76px] transition">
+                    <span class="text-lg mb-0.5">🧪</span>
+                    <span>Pot</span>
+                </button>
+                <button onclick="changeMode(this, 'NethOP')" class="tab-btn text-slate-400 hover:bg-[#1a2232] hover:text-slate-200 px-4 py-2 rounded-lg text-xs font-bold flex flex-col items-center min-w-[76px] transition">
+                    <span class="text-lg mb-0.5">🔮</span>
+                    <span>NethOP</span>
+                </button>
+                <button onclick="changeMode(this, 'SMP')" class="tab-btn text-slate-400 hover:bg-[#1a2232] hover:text-slate-200 px-4 py-2 rounded-lg text-xs font-bold flex flex-col items-center min-w-[76px] transition">
+                    <span class="text-lg mb-0.5">🌿</span>
+                    <span>SMP</span>
+                </button>
+                <button onclick="changeMode(this, 'Sword')" class="tab-btn text-slate-400 hover:bg-[#1a2232] hover:text-slate-200 px-4 py-2 rounded-lg text-xs font-bold flex flex-col items-center min-w-[76px] transition">
+                    <span class="text-lg mb-0.5">🗡️</span>
+                    <span>Sword</span>
+                </button>
+                <button onclick="changeMode(this, 'Axe')" class="tab-btn text-slate-400 hover:bg-[#1a2232] hover:text-slate-200 px-4 py-2 rounded-lg text-xs font-bold flex flex-col items-center min-w-[76px] transition">
+                    <span class="text-lg mb-0.5">🪓</span>
+                    <span>Axe</span>
+                </button>
+                <button onclick="changeMode(this, 'Mace')" class="tab-btn text-slate-400 hover:bg-[#1a2232] hover:text-slate-200 px-4 py-2 rounded-lg text-xs font-bold flex flex-col items-center min-w-[76px] transition">
+                    <span class="text-lg mb-0.5">🔨</span>
+                    <span>Mace</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="flex justify-between items-center mb-4">
+            <span id="currentModeLabel" class="text-xs font-bold text-slate-400 uppercase tracking-wider">Top 100 Overall Hráčů</span>
+            <div class="flex items-center gap-3">
+                <button onclick="showRules()" class="bg-[#161e2e] hover:bg-[#1a2538] border border-[#26334d] text-slate-300 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+                    ℹ️ Pravidla
+                </button>
+                <div class="bg-[#161e2e] border border-[#26334d] rounded-lg px-3 py-1 flex items-center gap-2 cursor-pointer hover:border-amber-500/50 transition" onclick="copyIP()">
+                    <span class="bg-red-600 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded tracking-wide">SERVER IP</span>
+                    <span class="text-xs font-mono font-bold text-blue-300">valtiers.net</span>
+                    <span class="text-slate-400 text-xs">📋</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-[#121721] border border-[#1e2638] rounded-2xl overflow-hidden shadow-2xl">
+            <div class="hidden md:grid grid-cols-12 gap-4 px-6 py-3.5 bg-[#0e121a] border-b border-[#1e2638] text-slate-500 text-xs font-extrabold tracking-wider uppercase">
+                <div class="col-span-1">#</div>
+                <div class="col-span-4">Hráč</div>
+                <div class="col-span-1 text-center">Region</div>
+                <div class="col-span-6 text-right md:text-left">Tiery</div>
+            </div>
+
+            <div id="playerList" class="divide-y divide-[#1a2232]">
+                <div class="p-8 text-center text-slate-500 font-bold">Načítání žebříčku...</div>
+            </div>
+        </div>
+
+        <footer class="mt-12 text-center text-xs text-slate-500">
+            <p>VALTIERS © 2026 — Minecraft PvP Tierlist Leaderboard (Top 100)</p>
+        </footer>
+    </main>
+
+    <script>
+        const knownPlayers = [
+            { name: "Marlowww", title: "Combat Grandmaster", points: 450, region: "NA", tiers: [ {m:"🔨", t:"HT1"}, {m:"🗡️", t:"HT1"}, {m:"🌿", t:"HT1"}, {m:"🧪", t:"HT1"}, {m:"🔮", t:"HT1"}, {m:"💎", t:"HT1"}, {m:"❤️", t:"LT1"}, {m:"🪓", t:"LT1"} ] },
+            { name: "ItzRealMe", title: "Combat Master", points: 330, region: "NA", tiers: [ {m:"🗡️", t:"HT3"}, {m:"🔮", t:"HT1"}, {m:"🌿", t:"HT1"}, {m:"💎", t:"HT1"}, {m:"🧪", t:"HT1"}, {m:"🪓", t:"LT2"}, {m:"❤️", t:"LT2"}, {m:"🔨", t:"LT2"} ] },
+            { name: "coldified", title: "Combat Master", points: 326, region: "EU", tiers: [ {m:"🧪", t:"LT1"}, {m:"💎", t:"LT3"}, {m:"❤️", t:"HT1"}, {m:"🌿", t:"HT1"}, {m:"🗡️", t:"LT1"}, {m:"🪓", t:"LT1"}, {m:"🔨", t:"LT1"}, {m:"🔮", t:"LT2"} ] },
+            { name: "Swight", title: "Combat Master", points: 290, region: "NA", tiers: [ {m:"💎", t:"LT3"}, {m:"🌿", t:"HT1"}, {m:"🪓", t:"HT1"}, {m:"❤️", t:"HT1"}, {m:"🔮", t:"HT2"}, {m:"🗡️", t:"LT2"}, {m:"🧪", t:"LT2"}, {m:"🔨", t:"LT2"} ] },
+            { name: "janekv", title: "Combat Master", points: 260, region: "CZ", tiers: [ {m:"🔨", t:"LT3"}, {m:"💎", t:"HT1"}, {m:"🧪", t:"HT1"}, {m:"🔮", t:"HT1"}, {m:"🌿", t:"HT2"}, {m:"🗡️", t:"HT2"}, {m:"🪓", t:"LT2"}, {m:"❤️", t:"LT2"} ] },
+            { name: "BlvckWlf", title: "Combat Ace", points: 226, region: "EU", tiers: [ {m:"🗡️", t:"HT3"}, {m:"🔮", t:"LT3"}, {m:"💎", t:"LT3"}, {m:"❤️", t:"HT1"}, {m:"🌿", t:"HT1"}, {m:"🪓", t:"HT2"}, {m:"🔨", t:"HT2"}, {m:"🧪", t:"LT2"} ] },
+            { name: "Kylaz", title: "Combat Ace", points: 226, region: "NA", tiers: [ {m:"🌿", t:"HT3"}, {m:"❤️", t:"LT3"}, {m:"💎", t:"LT3"}, {m:"🧪", t:"HT1"}, {m:"🔮", t:"HT1"}, {m:"🗡️", t:"HT1"}, {m:"🪓", t:"LT2"}, {m:"🔨", t:"-"} ] },
+            { name: "Danye", title: "Combat Ace", points: 215, region: "EU", tiers: [ {m:"💎", t:"HT1"}, {m:"🔮", t:"HT2"}, {m:"🧪", t:"LT1"}, {m:"❤️", t:"HT3"}, {m:"🌿", t:"LT2"}, {m:"🗡️", t:"LT2"}, {m:"🪓", t:"LT3"}, {m:"🔨", t:"LT3"} ] },
+            { name: "MinemanPVP", title: "Combat Ace", points: 200, region: "CZ", tiers: [ {m:"🗡️", t:"HT1"}, {m:"🪓", t:"HT1"}, {m:"🧪", t:"LT2"}, {m:"❤️", t:"LT2"}, {m:"💎", t:"HT3"}, {m:"🌿", t:"LT3"}, {m:"🔮", t:"LT3"}, {m:"🔨", t:"-"} ] },
+            { name: "Veltor", title: "Combat Expert", points: 185, region: "EU", tiers: [ {m:"🧪", t:"HT1"}, {m:"🗡️", t:"HT2"}, {m:"❤️", t:"LT2"}, {m:"🔮", t:"LT2"}, {m:"💎", t:"HT3"}, {m:"🌿", t:"LT3"}, {m:"🪓", t:"-"}, {m:"🔨", t:"-"} ] }
+        ];
+
+        const extraNames = [
+            "TechnoGamer", "ShadowPvP", "ViperPVP", "CrystalGod", "LethalCombo", "Reflexes", "NethGod", "PotMaster",
+            "SpeedyPvP", "AxeMaster", "MaceKing", "SwordGod", "UhcLegend", "SMPWarrior", "VanillaPro", "NethKing",
+            "Zx_Slayer_xZ", "Glitcher", "Overkill", "ComboBreaker", "Sharpness", "Unbeatable", "Dominator", "ApexPvP",
+            "GhostRider", "ClutchGod", "ZeroPing", "ReachPVP", "FastClicker", "CritGod", "BlockHittor", "StrafeKing",
+            "DragonSlayer", "NetheritePro", "PotionGod", "ShieldBuster", "SwordMaster", "AxeGod", "MacePro", "CrystalPro",
+            "VortexPvP", "PhantomGod", "Spectre", "EclipsePvP", "NovaKing", "TitanPvP", "OlympusGod", "AresPvP",
+            "HadesGod", "ZeusPvP", "ApolloGod", "HermesPvP", "Chronos", "KratosPvP", "Ragnarok", "ValhallaGod",
+            "AsgardPvP", "Midgard", "Yggdrasil", "OdinGod", "ThorPvP", "LokiGod", "Freya", "Heimdall",
+            "FenrirPvP", "Jormungandr", "Surtr", "HelGod", "TyrPvP", "Baldur", "Vidar", "ValiPvP",
+            "Magni", "Modi", "Skadi", "UllrPvP", "Njord", "Freyr", "Bragi", "Idunn",
+            "Forseti", "SifPvP", "Frigg", "Hermod", "Hodr", "Mimir", "Kvasir", "Vili",
+            "VePvP", "Hoenir", "Lodur", "RanPvP", "Aegir", "Gefjon", "Fulla", "Sjofn"
+        ];
+
+        function getTitleColorClass(title) {
+            if (title.includes("Grandmaster")) return "text-amber-500";
+            if (title.includes("Master")) return "text-sky-400";
+            if (title.includes("Ace")) return "text-pink-500";
+            return "text-emerald-400";
+        }
+
+        function getTierColorClass(tier) {
+            switch(tier) {
+                case "HT1": return "text-amber-400 bg-amber-400/20";
+                case "LT1": return "text-yellow-300 bg-yellow-300/20";
+                case "HT2": return "text-sky-400 bg-sky-400/20";
+                case "LT2": return "text-indigo-400 bg-indigo-400/20";
+                case "HT3": return "text-purple-400 bg-purple-400/20";
+                case "LT3": return "text-pink-400 bg-pink-400/20";
+                case "HT4": return "text-rose-400 bg-rose-400/20";
+                case "LT4": return "text-slate-400 bg-slate-400/20";
+                default: return "text-slate-500 bg-transparent";
+            }
+        }
+
+        function renderLeaderboard() {
+            const listContainer = document.getElementById("playerList");
+            if (!listContainer) return;
+            listContainer.innerHTML = "";
+
+            const modes = ["🔨", "🗡️", "🌿", "🧪", "🔮", "💎", "❤️", "🪓"];
+            const regions = ["CZ", "EU", "NA"];
+            let currentPoints = 175;
+
+            for (let i = 1; i <= 100; i++) {
+                let player;
+                if (i <= knownPlayers.length) {
+                    player = knownPlayers[i - 1];
+                } else {
+                    const name = extraNames[i - 11] || `Player_${i}`;
+                    currentPoints = Math.max(15, currentPoints - (i % 2 === 0 ? 2 : 1));
+                    
+                    let title = "Combat Expert";
+                    if (currentPoints < 60) title = "Combat Recruit";
+
+                    const region = regions[i % regions.length];
+                    const tierOptions = ["HT2", "LT2", "HT3", "LT3", "HT4", "LT4", "-"];
+                    const randomTiers = modes.map((m, idx) => ({
+                        m, 
+                        t: tierOptions[(i + idx) % tierOptions.length]
+                    }));
+
+                    player = { name, title, points: currentPoints, region, tiers: randomTiers };
+                }
+
+                let rankClass = "text-slate-500";
+                if (i === 1) rankClass = "rank-glow-1";
+                else if (i === 2) rankClass = "rank-glow-2";
+                else if (i === 3) rankClass = "rank-glow-3";
+
+                let regionColorClass = "bg-blue-500/20 text-blue-400 border-blue-500/30";
+                if (player.region === "EU") regionColorClass = "bg-emerald-500/20 text-emerald-400 border-emerald-500/30";
+                if (player.region === "NA") regionColorClass = "bg-red-500/20 text-red-400 border-red-500/30";
+
+                const row = document.createElement("div");
+                row.className = "player-item grid grid-cols-12 gap-2 md:gap-4 px-4 md:px-6 py-3.5 items-center hover:bg-[#161e2e] transition";
+
+                let tiersHtml = player.tiers.map(t => `
+                    <div class="bg-[#0e121a] border border-[#1e2638] rounded-md px-1.5 py-1 text-center w-9">
+                        <div class="text-[11px]">${t.m}</div>
+                        <div class="text-[9px] font-black rounded px-0.5 ${getTierColorClass(t.t)}">${t.t}</div>
+                    </div>
+                `).join("");
+
+                row.innerHTML = `
+                    <div class="col-span-2 md:col-span-1 text-2xl font-black italic ${rankClass}">${i}.</div>
+                    <div class="col-span-8 md:col-span-4 flex items-center gap-3">
+                        <img src="https://mc-heads.net/avatar/${player.name}/40" alt="${player.name}" class="w-10 h-10 rounded-lg bg-[#1e2638] border-2 border-[#2a364f]" onerror="this.onerror=null;this.src='https://mc-heads.net/avatar/Steve/40';">
+                        <div>
+                            <div class="font-extrabold text-white text-base leading-tight player-name">${player.name}</div>
+                            <div class="text-xs font-bold ${getTitleColorClass(player.title)} flex items-center gap-1">
+                                <span>◆ ${player.title}</span>
+                                <span class="text-slate-500 font-normal">(${player.points}b)</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-span-2 md:col-span-1 flex justify-center">
+                        <span class="${regionColorClass} border text-[11px] font-black px-2.5 py-0.5 rounded-md">${player.region}</span>
+                    </div>
+                    <div class="col-span-12 md:col-span-6 flex items-center justify-start md:justify-end gap-1.5 flex-wrap mt-2 md:mt-0">
+                        ${tiersHtml}
+                    </div>
+                `;
+
+                listContainer.appendChild(row);
+            }
+        }
+
+        function changeMode(btn, modeName) {
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                b.className = "tab-btn text-slate-400 hover:bg-[#1a2232] hover:text-slate-200 px-4 py-2 rounded-lg text-xs font-bold flex flex-col items-center min-w-[76px] transition";
+            });
+            btn.className = "tab-btn active bg-gradient-to-br from-amber-600 to-amber-700 text-white shadow-md shadow-amber-600/30 px-4 py-2 rounded-lg text-xs font-bold flex flex-col items-center min-w-[76px] transition";
+
+            const label = document.getElementById('currentModeLabel');
+            if (label && modeName) {
+                label.innerText = `Top 100 ${modeName} Hráčů`;
+            }
+        }
+
+        function filterPlayers() {
+            const input = document.getElementById('searchInput').value.toLowerCase();
+            const players = document.querySelectorAll('.player-item');
+
+            players.forEach(player => {
+                const name = player.querySelector('.player-name').innerText.toLowerCase();
+                player.style.display = name.includes(input) ? "grid" : "none";
+            });
+        }
+
+        function showRules() {
+            alert('Pravidla a systém hodnocení:\n\nHT1: 100b | LT1: 80b\nHT2: 60b | LT2: 45b\nHT3: 30b | LT3: 15b');
+        }
+
+        function copyIP() {
+            navigator.clipboard.writeText('valtiers.net').then(() => {
+                alert('IP Adresa "valtiers.net" byla zkopírována do schránky!');
+            }).catch(() => {
+                alert('IP: valtiers.net');
+            });
+        }
+
+        // Automatické načtení při startu
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", renderLeaderboard);
+        } else {
+            renderLeaderboard();
+        }
+    </script>
+</body>
+</html>
